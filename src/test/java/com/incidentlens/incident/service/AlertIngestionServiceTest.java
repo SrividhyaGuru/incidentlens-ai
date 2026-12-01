@@ -8,6 +8,7 @@ import com.incidentlens.incident.domain.Severity;
 import com.incidentlens.incident.repository.AlertRepository;
 import com.incidentlens.incident.repository.IncidentRepository;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -21,6 +22,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+@Tag("unit")
 @ExtendWith(MockitoExtension.class)
 public class AlertIngestionServiceTest {
 

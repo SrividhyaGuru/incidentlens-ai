@@ -23,12 +23,26 @@ behavior; documentation distinguishes decisions from plans. Flag discrepancies r
 
 1. Inspect relevant files and propose a small implementation plan with acceptance criteria.
 2. Implement the smallest coherent increment; explain important tradeoffs.
-3. Run relevant tests with `./mvnw` when the environment permits. Report commands, results and anything not run. Never
-   claim unexecuted tests passed.
+3. Run relevant focused tests with `./mvnw` during development and `./mvnw clean verify` before feature handover.
+   Report commands, results and anything the environment prevented you from running.
 4. Update progress after meaningful increments and architecture/roadmap only when decisions change. Record unfinished
    work and the exact next action before stopping.
 5. Show the diff and suggest a commit message. Do not commit, push, open a PR or modify remote branches without explicit
    approval. Preserve user changes.
+
+## Test conventions
+
+- Use pure unit tests for business rules and isolated logic. Put them under `src/test/java` in the corresponding
+  production package, name them `*Test.java`, and add `@Tag("unit")`.
+- Use Spring MVC slice tests for HTTP contracts such as routing, validation and serialization. Put them under
+  `src/test/java` in the corresponding production package, name them `*Test.java`, and add `@Tag("slice")`.
+- Keep unit and slice tests independent of external infrastructure. Use integration tests for behavior that depends on
+  the full application context or infrastructure. Put them under `src/test/integration/java` in the corresponding
+  production package and name them `*IT.java`.
+- Use real infrastructure where appropriate, including PostgreSQL for migrations, persistence and transaction behavior.
+  Isolate test data, clean it up even on failure, and preserve the production transaction boundaries under test.
+- Keep live, potentially chargeable AWS calls out of the default automated test suite. See the README for focused test
+  commands and local PostgreSQL setup.
 
 The project owner makes engineering decisions. Agents are interchangeable; durable context belongs in the repository.
 Keep documentation factual and concise.

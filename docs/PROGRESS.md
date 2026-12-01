@@ -12,34 +12,45 @@ Last updated: 2026-12-01
   UUID. `IncidentQueryService` uses two queries in a read-only transaction. Alerts are ordered by
   `receivedAt ASC, id ASC`.
 - Ingestion still creates one incident and one alert in a single transaction. Added
-  `AlertIngestionTransactionIntegrationTest` to exercise PostgreSQL's source length constraint through the
+  `AlertIngestionTransactionIT` to exercise PostgreSQL's source length constraint through the
   Spring-managed service. Independent JDBC queries verify both tables are empty in an isolated test schema,
   which is dropped after the test.
 
+- Surefire runs tagged unit and MVC slice tests from `src/test/java`. Failsafe runs PostgreSQL integration
+  tests from `src/test/integration/java`, including the full-context startup smoke test. Build Helper adds
+  the integration test source root during `generate-test-sources`.
+
 ## Verification
 
-- Java 21.0.13 and PostgreSQL 16.16. The new MVC suite produced 17 expected failures against the original
-  implementation. After the fixes, the focused run passed 28 MVC cases and one ingestion unit test.
-- Full Maven verification passed 33 tests with no failures or skips, including both API persistence tests,
-  the rollback test and the startup smoke test. Spring Boot repackaged the jar successfully.
-- In a temporary copy, removing the service-level transaction made the rollback test fail because one incident
-  remained committed. The alert insert still failed with PostgreSQL SQLSTATE `22001`.
-- Local Docker and PostgreSQL access required running outside the sandbox. Maven ran offline with local
-  repository locking disabled and Mockito loaded as a Java agent for this environment.
+- Java 21.0.13. The fast commands ran with `SPRING_DATASOURCE_URL=jdbc:postgresql://127.0.0.1:1/incidentlens`.
+  The endpoint refused connections, so the fast tests had no reachable datasource while the local Compose
+  service was left running.
+- The integration-only and full runs used the healthy local PostgreSQL 16.16 service.
+- The initial sandboxed Maven invocation failed to open a local repository lock. Verification ran outside the
+  sandbox. Mockito's dynamic-agent warning was non-blocking.
 
-  ```sh
-  docker compose up -d --wait postgres
-  JAVA_HOME=$(/usr/libexec/java_home -v 21) ./mvnw -o -Daether.syncContext.named.factory=noop \
-    "-DargLine=-javaagent:$HOME/.m2/repository/org/mockito/mockito-core/5.20.0/mockito-core-5.20.0.jar" \
-    verify
-  ```
+| Command | Surefire | Failsafe | Result |
+| --- | ---: | ---: | --- |
+| `./mvnw test` | 29 | — | Passed |
+| `./mvnw test -Dgroups=unit` | 1 | — | Passed |
+| `./mvnw test -Dgroups=slice` | 28 | — | Passed |
+| `./mvnw verify -DskipUnitTests=true` | — | 4 | Passed |
+| `./mvnw clean verify` | 29 | 4 | Passed |
 
-  The focused run used the same Maven options with `-Dtest=IncidentApiMvcTest,AlertIngestionServiceTest test`
-  in place of `verify`.
+The clean build ran all 33 existing cases once with zero failures, errors or skips. The integration cases
+cover API persistence and ordering, transaction rollback and full application startup. Maven logged the
+new integration source root registration. The effective POM confirmed the active Failsafe execution binds
+both `integration-test` and `verify`. IntelliJ's graphical import was not exercised.
+
+### Historical transaction mutation experiment
+
+In a temporary copy, removing the service-level `@Transactional` annotation made the rollback test fail
+because one incident remained committed. PostgreSQL still rejected the alert insert with SQLSTATE `22001`,
+and no alert remained persisted.
 
 ## Next action
 
-Review the working-tree diff locally. The next roadmap increment is to define and build synthetic cross-service
+Review the test organization and Maven lifecycle diff locally. The next roadmap increment is to define and build synthetic cross-service
 logs, metrics, traces and deployment fixtures.
 
 The future investigation timeline orders events by `occurredAt` with `receivedAt` as the fallback. Correlation,

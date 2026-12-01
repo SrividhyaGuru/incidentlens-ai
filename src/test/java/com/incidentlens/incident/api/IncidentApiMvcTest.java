@@ -4,6 +4,7 @@ import com.incidentlens.incident.domain.IncidentStatus;
 import com.incidentlens.incident.domain.Severity;
 import com.incidentlens.incident.service.AlertIngestionService;
 import com.incidentlens.incident.service.IncidentQueryService;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -30,6 +31,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+@Tag("slice")
 @WebMvcTest({AlertController.class, IncidentController.class})
 class IncidentApiMvcTest {
     private static final String VALID_ALERT = """

@@ -20,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 @SpringBootTest
-class AlertIngestionTransactionIntegrationTest {
+class AlertIngestionTransactionIT {
     private static final String SCHEMA = "ingestion_rollback_" + UUID.randomUUID().toString().replace("-", "");
 
     @Autowired
