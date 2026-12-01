@@ -27,6 +27,17 @@ Docker Compose. Feature packages separate API, service, domain and persistence c
   Currently one incident is created per alert.
 - Flyway owns schema evolution; applied migrations are immutable.
 
+## MVP API contract
+
+- `POST /api/v1/alerts` consumes and produces `application/json` and returns HTTP 201 with the incident ID.
+  The required identifiers `source`, `service` and `alertType` each accept 1–100 ASCII characters from
+  `[a-zA-Z0-9._-]`. The API preserves identifiers exactly as submitted and comparisons are case-sensitive.
+  The required human-readable `message` accepts Unicode. `occurredAt` is optional.
+- `GET /api/v1/incidents/{id}` produces `application/json` and returns HTTP 200 for an existing incident or
+  HTTP 404 for an unknown UUID. Alerts are ordered by `receivedAt ASC, id ASC`.
+- A future investigation timeline must order events by `occurredAt`, falling back to `receivedAt` when the
+  occurrence time is absent.
+
 ## Target MVP flow (planned)
 
 ```mermaid

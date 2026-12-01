@@ -1,40 +1,51 @@
 # Progress and handoff
 
-Last updated: 2026-11-24
+Last updated: 2026-12-01
 
-## Completed / observed
+## Implemented
 
-- Database migrations, domain entities, repositories and ingestion service previously committed.
-- Repository inspection confirmed Java 21 and Spring Boot 4.0.9 in `pom.xml`, and transactional incident/alert creation
-  in `AlertIngestionService`.
-- Owner previously reported passing ingestion Mockito unit test and successful local build. Tests have not been rerun
-  during this documentation update.
-- Documentation baseline prepared; verify its commit and current working tree before beginning the next task.
+- `POST /api/v1/alerts` consumes and produces JSON and returns HTTP 201 with the incident ID. Each identifier
+  (`source`, `service`, `alertType`) accepts 1–100 ASCII letters, digits, periods, underscores or hyphens and
+  is preserved exactly as submitted. Comparisons are case-sensitive. The message accepts Unicode and
+  `occurredAt` remains optional.
+- `GET /api/v1/incidents/{id}` produces JSON and returns an incident with its alerts, or HTTP 404 for an unknown
+  UUID. `IncidentQueryService` uses two queries in a read-only transaction. Alerts are ordered by
+  `receivedAt ASC, id ASC`.
+- Ingestion still creates one incident and one alert in a single transaction. Added
+  `AlertIngestionTransactionIntegrationTest` to exercise PostgreSQL's source length constraint through the
+  Spring-managed service. Independent JDBC queries verify both tables are empty in an isolated test schema,
+  which is dropped after the test.
 
-## Current task — next implementation
+## Verification
 
-Deliver the first HTTP-to-database vertical slice:
+- Java 21.0.13 and PostgreSQL 16.16. The new MVC suite produced 17 expected failures against the original
+  implementation. After the fixes, the focused run passed 28 MVC cases and one ingestion unit test.
+- Full Maven verification passed 33 tests with no failures or skips, including both API persistence tests,
+  the rollback test and the startup smoke test. Spring Boot repackaged the jar successfully.
+- In a temporary copy, removing the service-level transaction made the rollback test fail because one incident
+  remained committed. The alert insert still failed with PostgreSQL SQLSTATE `22001`.
+- Local Docker and PostgreSQL access required running outside the sandbox. Maven ran offline with local
+  repository locking disabled and Mockito loaded as a Java agent for this environment.
 
-- `POST /api/v1/alerts`: validate existing `AlertRequest`, delegate to ingestion service, return HTTP 201 with
-  `{"incidentId":"<uuid>"}`.
-- `GET /api/v1/incidents/{id}`: return incident and associated alerts via DTOs; return 404 for a missing incident.
-- Add focused MVC tests for successful requests, validation and missing incident. Verify persistence against PostgreSQL,
-  including the alert foreign key.
-- Preserve current one-alert/one-incident behavior for this slice. Do not add correlation, idempotency, AI or
-  remediation here.
+  ```sh
+  docker compose up -d --wait postgres
+  JAVA_HOME=$(/usr/libexec/java_home -v 21) ./mvnw -o -Daether.syncContext.named.factory=noop \
+    "-DargLine=-javaagent:$HOME/.m2/repository/org/mockito/mockito-core/5.20.0/mockito-core-5.20.0.jar" \
+    verify
+  ```
 
-## Pending / limitations
-
-- API completion and database integration verification are not yet confirmed.
-- Correlation and idempotency not implemented in inspected ingestion service.
-- Synthetic cross-service operational evidence, Bedrock, KB retrieval, reports and approval are planned. Verify the
-  existing `incidentlens-operational-kb` in AWS before reuse; its current availability has not been confirmed.
-- No known current blocker; local uncommitted changes and environment readiness must be checked by owner/agent.
+  The focused run used the same Maven options with `-Dtest=IncidentApiMvcTest,AlertIngestionServiceTest test`
+  in place of `verify`.
 
 ## Next action
 
-Read current source, tests and migrations; check `git status`; implement the API slice above. Run relevant tests and
-record actual outcomes. Suggest a small commit after review.
+Review the working-tree diff locally. The next roadmap increment is to define and build synthetic cross-service
+logs, metrics, traces and deployment fixtures.
+
+The future investigation timeline orders events by `occurredAt` with `receivedAt` as the fallback. Correlation,
+idempotency, pagination, global exception handling, stronger isolation and Bedrock integration are deferred.
+Reports and approval remain planned. Verify the availability and relevance of `incidentlens-operational-kb`
+before reuse.
 
 ## Handoff convention
 
