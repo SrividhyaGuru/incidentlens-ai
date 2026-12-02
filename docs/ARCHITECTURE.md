@@ -5,9 +5,9 @@
 IncidentLens AI is an AI-assisted incident investigation platform designed to help engineers diagnose production
 incidents in distributed backend systems.
 
-It correlates alerts, logs, metrics, distributed traces, deployment events and operational runbooks across services to
-identify probable root causes, generate evidence-grounded incident reports and recommend remediation actions subject to
-human approval.
+It is designed to correlate alerts, logs, metrics, distributed traces, deployment events and operational runbooks across
+relevant services to identify probable root causes, generate evidence-grounded incident reports and recommend remediation
+actions subject to human approval.
 
 IncidentLens AI itself is a modular monolith; the environment it investigates is a distributed system. The MVP uses
 simulated distributed-system telemetry rather than requiring a fully deployed microservices environment. Operational
@@ -44,11 +44,12 @@ Docker Compose. Feature packages separate API, service, domain and persistence c
 flowchart TD
     A[Alert source] --> B[Spring Boot ingestion API]
     B --> C[(PostgreSQL)]
-    C --> D[Investigation orchestration]
-    D --> E[Synthetic logs, metrics, traces and deployments]
-    D --> F[Runbooks / Bedrock Knowledge Base]
+    C --> D[Investigation orchestration and service scoping]
+    D --> E[Targeted retrieval of synthetic logs, metrics, traces and deployments]
+    D --> F[Architecture and runbook retrieval through Bedrock Knowledge Base]
     E --> G[AWS Bedrock Converse]
     F --> G
+    G -->|Targeted tool requests for evidence| D
     G --> H[Structured investigation report]
     H --> I[Human approval of proposed remediation]
 ```
@@ -58,6 +59,32 @@ authoritative state changes. Evidence references, uncertainty and missing eviden
 output is untrusted; validate it before use. Approval is recorded by the application; the MVP need not execute real
 remediation.
 
+## Accepted decision: Topology-aware, evidence-driven investigation
+
+Investigations will retrieve operational evidence from services relevant to the incident. Architecture documents and
+diagrams describe service responsibilities and dependencies, but can lag behind system changes. Distributed traces can
+corroborate documented dependencies and reveal previously unknown relationships. Sampling, instrumentation gaps and
+unavailable telemetry can obscure dependencies, so an absent trace alone cannot rule out a relationship. Combining these
+sources focuses retrieval, improves confidence in the findings and limits investigation cost.
+
+The planned investigation starts with the alerting service and uses architectural knowledge retrieved through RAG to
+guide the initial scope. It uses distributed traces to validate and discover observed service dependencies, then
+examines relevant upstream and downstream services. Hypotheses and supporting evidence guide further expansion.
+Tool calls retrieve targeted logs, metrics, traces and deployment events. The application bounds investigations by
+time window, service count, traversal depth, tool call count and token budget. These limits can leave some hypotheses
+unresolved. Reports must state uncertainty, missing evidence and discrepancies between documented and observed
+dependencies.
+
+### Planned implementation sequence
+
+1. Build synthetic operational evidence, a deterministic static service dependency map and targeted retrieval. The
+   static map is an intermediate MVP mechanism for scoping retrieval. Long-term scope will draw on architectural
+   knowledge and observed runtime evidence.
+2. Integrate AWS Bedrock Converse with evidence selected by the application.
+3. Verify Knowledge Base availability and relevance, then add retrieval for architectural documentation and
+   operational runbooks if feasible.
+4. Add iterative tool calling and runtime dependency discovery to expand investigations as evidence warrants.
+
 ## Decisions and tradeoffs
 
 - Modular monolith first: simpler delivery and transactions; split services only if justified later.
@@ -65,12 +92,12 @@ remediation.
 - Start with synchronous HTTP ingestion; keep external AI calls outside ingestion transactions.
 - Use realistic synthetic operational evidence (logs, metrics, distributed traces and deployment events) to simulate
   incidents across distributed services for the MVP.
-- Reuse the previously implemented AWS Bedrock Knowledge Base (`incidentlens-operational-kb`, previously in
-  `eu-north-1`) for retrieving operational runbooks, troubleshooting procedures and service architecture documentation,
-  after verifying its availability and relevance.
-- Keep incident-specific operational evidence separate from static knowledge retrieved through RAG. Historical examples
-  in runbooks are not evidence of a current incident. The investigation and AI integration are real; the MVP telemetry
-  is simulated.
+- The candidate for reuse is the AWS Bedrock Knowledge Base `incidentlens-operational-kb` from earlier work,
+  previously in `eu-north-1`. Verify availability and relevance before integrating it for operational runbooks,
+  troubleshooting procedures and service architecture documentation.
+- Keep incident-specific operational evidence separate from static knowledge retrieved through RAG. Use historical
+  runbook examples as background and ground current incident findings in incident-specific evidence. The MVP plans
+  to run investigations through Bedrock using simulated telemetry.
 - Planned correlation: match service and alert type within a defined window; attach to an OPEN incident or consider
   reopening a recently resolved incident (initial proposal: two minutes). Finalize semantics and concurrency safeguards
   before implementation.

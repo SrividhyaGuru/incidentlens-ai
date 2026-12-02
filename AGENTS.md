@@ -30,6 +30,17 @@ behavior; documentation distinguishes decisions from plans. Flag discrepancies r
 5. Show the diff and suggest a commit message. Do not commit, push, open a PR or modify remote branches without explicit
    approval. Preserve user changes.
 
+## Branches and pull requests
+
+- Start each story on a short-lived branch from `main` and open a pull request targeting `main` for independent
+  engineering review. The project owner retains merge authority. Obtain explicit authorization before merging.
+- Disclose AI assistance in the PR description. Record implementation decisions, assumptions, trade-offs and actual
+  verification results, including checks that were skipped or blocked.
+- Preserve the initial implementation commit and address independent review findings in separate follow-up commits.
+  Obtain explicit approval before amending, squashing or force-pushing in a way that rewrites review history.
+- Keep review discussions open until their concerns have been addressed and confirmed. Record only review comments,
+  approvals and test results that actually occurred.
+
 ## Test conventions
 
 - Use pure unit tests for business rules and isolated logic. Put them under `src/test/java` in the corresponding
