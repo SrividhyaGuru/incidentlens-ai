@@ -2,25 +2,25 @@
 
 ## Outcome
 
-An interview-ready end-to-end demo: ingest an alert, retrieve the incident, gather simulated cross-service operational
-evidence, use AWS Bedrock to investigate a distributed-system incident, produce a structured report and record human
-approval of a proposed remediation.
+An interview-ready end-to-end demo that ingests an alert, retrieves the incident, gathers simulated operational evidence
+from relevant services, uses AWS Bedrock to investigate, produces a structured report and records human approval of a
+proposed remediation.
 
 Target: approximately three weeks at 15–20 hours/week; prioritize a working vertical slice and the first Bedrock
 investigation over polish. This is a target, not a deadline guarantee.
 
 ## Delivery sequence
 
-| Sessions | Deliverable                                                                                                              |
-|----------|--------------------------------------------------------------------------------------------------------------------------|
-| 1–2      | POST alert and GET incident APIs, validation, focused MVC tests and PostgreSQL persistence verification                  |
-| 3        | Synthetic cross-service logs, metrics, distributed traces and deployment fixtures; retrieval interface                   |
-| 4–5      | Bedrock Converse integration and first evidence-grounded investigation                                                   |
-| 6        | Verify availability and relevance of `incidentlens-operational-kb`; integrate real Bedrock runbook retrieval if feasible |
-| 7        | Structured report with evidence references and uncertainty                                                               |
-| 8        | Proposed remediation and human approval state; no automatic execution                                                    |
-| 9        | Idempotency, basic correlation, important failure paths and essential tests                                              |
-| 10       | End-to-end demo, README, architecture review and interview walkthrough                                                   |
+| Sessions | Deliverable |
+| --- | --- |
+| 1–2 | Completed POST alert and GET incident APIs, validation, focused MVC tests and PostgreSQL persistence verification |
+| 3 | Synthetic logs, metrics, distributed trace and deployment fixtures, with a deterministic static service dependency map and a targeted retrieval interface |
+| 4–5 | Bedrock Converse integration and first investigation using application-selected evidence |
+| 6 | Verify availability and relevance of `incidentlens-operational-kb` and, if feasible, retrieve architectural documentation and operational runbooks |
+| 7 | Iterative tool calling and runtime dependency discovery for bounded investigation expansion, plus a structured report with evidence references and uncertainty |
+| 8 | Proposed remediation and human approval state, with execution outside the MVP workflow |
+| 9 | Idempotency, basic correlation, important failure paths and essential tests |
+| 10 | End-to-end demo, README, architecture review and interview walkthrough |
 
 If time is tight, simplify evidence adapters and KB integration before delaying the first investigation. Keep core
 ingestion correctness, duplicate handling, evidence grounding and human approval. Reassess the plan after each

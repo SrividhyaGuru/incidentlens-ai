@@ -1,6 +1,6 @@
 # Progress and handoff
 
-Last updated: 2026-12-01
+Last updated: 2026-12-02
 
 ## Implemented
 
@@ -20,7 +20,7 @@ Last updated: 2026-12-01
   tests from `src/test/integration/java`, including the full-context startup smoke test. Build Helper adds
   the integration test source root during `generate-test-sources`.
 
-## Verification
+## Historical verification
 
 - Java 21.0.13. The fast commands ran with `SPRING_DATASOURCE_URL=jdbc:postgresql://127.0.0.1:1/incidentlens`.
   The endpoint refused connections, so the fast tests had no reachable datasource while the local Compose
@@ -48,15 +48,21 @@ In a temporary copy, removing the service-level `@Transactional` annotation made
 because one incident remained committed. PostgreSQL still rejected the alert insert with SQLSTATE `22001`,
 and no alert remained persisted.
 
+## Accepted decision
+
+Investigations will use architectural knowledge and observed runtime dependencies to scope evidence retrieval to
+relevant services and expand it within explicit limits. See the [architecture decision](ARCHITECTURE.md#accepted-decision-topology-aware-evidence-driven-investigation)
+for the rationale, tradeoffs and delivery stages. Bedrock Converse, Knowledge Base retrieval and runtime dependency
+discovery are planned. Knowledge Base availability and relevance still need verification.
+
 ## Next action
 
-Review the test organization and Maven lifecycle diff locally. The next roadmap increment is to define and build synthetic cross-service
-logs, metrics, traces and deployment fixtures.
+Define the synthetic incident scenario and its deterministic static service dependency map. Then build synthetic logs,
+metrics, traces and deployment fixtures and add targeted retrieval for relevant services and time windows.
 
 The future investigation timeline orders events by `occurredAt` with `receivedAt` as the fallback. Correlation,
-idempotency, pagination, global exception handling, stronger isolation and Bedrock integration are deferred.
-Reports and approval remain planned. Verify the availability and relevance of `incidentlens-operational-kb`
-before reuse.
+idempotency, pagination, global exception handling and stronger isolation remain deferred. Reports and approval
+remain planned.
 
 ## Handoff convention
 
