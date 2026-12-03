@@ -34,6 +34,9 @@ behavior; documentation distinguishes decisions from plans. Flag discrepancies r
 
 - Start each story on a short-lived branch from `main` and open a pull request targeting `main` for independent
   engineering review. The project owner retains merge authority. Obtain explicit authorization before merging.
+- Use GitHub's **Rebase and merge** for authorized merges to keep `main` linear while preserving individual
+  implementation and review follow-up commits. GitHub creates new commit hashes on `main` and retains the
+  detailed review discussions in the PR. Never rewrite history already integrated into `main`.
 - Disclose AI assistance in the PR description. Record implementation decisions, assumptions, trade-offs and actual
   verification results, including checks that were skipped or blocked.
 - Preserve the initial implementation commit and address independent review findings in separate follow-up commits.
