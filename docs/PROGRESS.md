@@ -1,6 +1,6 @@
 # Progress and handoff
 
-Last updated: 2026-12-02
+Last updated: 2026-12-18
 
 ## Implemented
 
@@ -55,10 +55,22 @@ relevant services and expand it within explicit limits. See the [architecture de
 for the rationale, tradeoffs and delivery stages. Bedrock Converse, Knowledge Base retrieval and runtime dependency
 discovery are planned. Knowledge Base availability and relevance still need verification.
 
+## Story 1 — retrieval and topology increment
+
+Added EvidenceProvider, SyntheticEvidenceProvider, CheckoutScenario and CheckoutEvidenceTest.
+Search uses [from, until) and includes observations at the investigation cutoff. Only the payment
+deployment and rollback are populated. Fraud logs model an unavailable source. Immediate upstream
+and downstream lookups use a static map. Positive transaction and trace lookups remain unverified.
+
+After a sandbox Maven lock failure, the focused test initially failed compilation on missing types.
+`./mvnw test -o -Dtest=CheckoutEvidenceTest` passed all 14 focused cases after splitting the two original tests
+to follow the new AGENTS.md conventions. Before draft PR submission, `./mvnw clean verify -o`
+passed 43 unit and MVC tests and 4 integration tests with no failures, errors or skips.
+
 ## Next action
 
-Define the synthetic incident scenario and its deterministic static service dependency map. Then build synthetic logs,
-metrics, traces and deployment fixtures and add targeted retrieval for relevant services and time windows.
+Await owner review. After approval, write failing tests for a healthy checkout and its correlated
+transaction and trace lookups at successive cutoffs. Bedrock Converse follows Story 1.
 
 The future investigation timeline orders events by `occurredAt` with `receivedAt` as the fallback. Correlation,
 idempotency, pagination, global exception handling and stronger isolation remain deferred. Reports and approval
