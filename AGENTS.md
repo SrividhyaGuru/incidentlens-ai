@@ -44,8 +44,24 @@ behavior; documentation distinguishes decisions from plans. Flag discrepancies r
 - Keep review discussions open until their concerns have been addressed and confirmed. Record only review comments,
   approvals and test results that actually occurred.
 
+## Test-driven development
+
+- Let human-approved acceptance criteria drive small, independently verifiable increments. Pause for owner
+  review at each meaningful commit boundary before continuing.
+- Follow Red–Green–Refactor. Run a focused test and confirm it fails for the intended reason. Write the
+  simplest code that passes, then refactor and rerun the tests. Protect existing behaviour before changing it.
+- Never weaken assertions or change expected behaviour just to make tests pass.
+- Treat difficult-to-write tests as feedback on production code design. Reconsider responsibilities and coupling.
+- Follow YAGNI, simplicity and evolutionary design. Introduce abstractions only when current requirements need them.
+
 ## Test conventions
 
+- Treat tests as living documentation of expected system behaviour. Verify observable outcomes and avoid
+  coupling tests to implementation details. Name methods `should<ExpectedBehaviour>When<Condition>`.
+- Test one logical behaviour per test. Use multiple related assertions where they clarify that behaviour.
+  Split independently verifiable behaviours into separate tests.
+- Use Given–When–Then or Arrange–Act–Assert with meaningful domain names and readable test data.
+- Make expected behaviour explicit in assertions. Avoid helpers and abstractions that obscure test intent.
 - Use pure unit tests for business rules and isolated logic. Put them under `src/test/java` in the corresponding
   production package, name them `*Test.java`, and add `@Tag("unit")`.
 - Use Spring MVC slice tests for HTTP contracts such as routing, validation and serialization. Put them under
